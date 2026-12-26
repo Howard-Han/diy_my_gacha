@@ -56,7 +56,7 @@
 2. 伺服器驗證 token，換成 **15 分鐘有效、只能用一次的入場憑證**，存入 httpOnly、Secure、SameSite=Lax cookie。因此登入途中 QR 剛好更換，也不會被擋下。
 3. 未登入者以 Google 登入，完成後回到加入頁。
 4. 確認顯示名稱（預填 Google 名稱，可修改），並看到告知文字：「建立者會看到你的顯示名稱、Google 信箱和抽獎結果。」
-5. 加入後進入抽獎頁。**已加入者在活動結束前可隨時回來，不必重新掃碼。**
+5. 加入後進入抽獎頁。**已加入者可隨時回來，不必重新掃碼；活動結束後仍可查看自己的結果和兌獎碼，但不能再抽，直到資料依第 9 節刪除。**
 6. 按「轉」：伺服器先決定並儲存結果，前端收到後才播放動畫。
 7. 顯示獎項和兌獎碼。重新整理、清除 cookie 後重新登入，或換裝置登入同一帳號，都看到相同結果和剩餘次數。
 
@@ -147,7 +147,7 @@ Google 登入可能拒絕在 App 內建瀏覽器執行，台灣使用者又常�
 2. 所有資料表啟用 RLS。前端角色不得直接寫入 `tickets`、`entry_tokens`、`entry_passes`、`participants`、`draws`、`audit_logs`。
 3. `tickets`、`entry_tokens`、`entry_passes` 不開放前端直接讀取，建立者也不例外。
 4. `security definer` 函式要固定 `search_path`、自行檢查 `auth.uid()` 和擁有權，並撤銷 `public`／`anon` 的執行權，再逐一授權。
-5. Supabase secret key 只能用於伺服器端的刪除帳號功能，不得出現在前端或 `NEXT_PUBLIC_` 變數。
+5. Supabase secret key 只能用於伺服器端的刪除帳號和每日清除排程（第 9 節），不得出現在前端或 `NEXT_PUBLIC_` 變數。
 6. 伺服器端判斷身分時，必須使用會驗證 JWT 的方法，不可只信任 `getSession()`。
 7. 登入後的返回網址只允許站內相對路徑。
 8. 對 token 驗證、加入、抽獎設定合理的頻率限制。不要只靠 IP，因為同一場活動的人常共用網路。
@@ -402,6 +402,7 @@ grant execute on function public.draw_ticket(uuid, uuid) to authenticated;
 - [ ] 發布後無法修改被鎖定的欄位，直接呼叫 API 也不行
 
 ### 階段 4：QR 與抽獎
+開始前先建立雲端 Supabase 和 Vercel 測試環境，供手機實測；正式上線仍在階段 6。
 完成 QR 頁、加入、抽獎頁、動畫和結果。
 - [ ] 舊 QR 失效；掃碼後在登入途中換 QR，仍可完成加入
 - [ ] 重新整理、清 cookie 後重登、換裝置，結果與次數不變
