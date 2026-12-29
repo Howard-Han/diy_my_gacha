@@ -233,6 +233,9 @@ isOneToOne: false
 "purge_expired":
 { Args: Record<PropertyKey, never>; Returns: (string)[]
                            },
+"save_draft":
+{ Args: { "p_machine_id": string,"p_prizes": Json,"p_settings": Json }; Returns: (string)[]
+                           },
 "set_machine_status":
 { Args: { "p_machine_id": string,"p_status": string }; Returns: undefined
                            },

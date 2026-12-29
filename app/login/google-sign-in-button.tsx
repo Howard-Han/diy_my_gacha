@@ -26,11 +26,11 @@ export function GoogleSignInButton({ next }: { next: string }) {
 
   return (
     <>
-      <button type="button" onClick={signIn} disabled={pending} className="btn-primary">
+      <button type="button" onClick={signIn} disabled={pending} className="btn btn-red">
         {pending ? "正在前往 Google…" : "使用 Google 登入"}
       </button>
       {failed && (
-        <p role="alert" className="text-berry-dark">
+        <p role="alert" className="text-red-dark">
           無法開啟 Google 登入，請確認網路後再試一次。
         </p>
       )}

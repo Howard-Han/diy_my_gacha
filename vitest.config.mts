@@ -1,7 +1,12 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
-const alias = { "@": fileURLToPath(new URL(".", import.meta.url)) };
+const root = fileURLToPath(new URL(".", import.meta.url));
+const alias = {
+  // 測試不經過 Next.js 打包，以空模組取代
+  "server-only": `${root}tests/stubs/server-only.ts`,
+  "@": root,
+};
 
 export default defineConfig({
   test: {

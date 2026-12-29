@@ -69,6 +69,22 @@ export async function api(user: User | null, method: string, path: string, body?
   return { status: response.status, data: text ? JSON.parse(text) : null };
 }
 
+/** 以前端角色呼叫 Storage API。 */
+export async function storage(
+  user: User | null, method: string, path: string, body?: BodyInit, contentType = "image/webp",
+) {
+  const response = await fetch(`${config.apiUrl}/storage/v1/object/${path}`, {
+    method,
+    headers: {
+      apikey: config.publishableKey,
+      ...(body !== undefined && { "Content-Type": contentType }),
+      ...(user && { Authorization: `Bearer ${user.jwt}` }),
+    },
+    body,
+  });
+  return response.ok;
+}
+
 /** 呼叫資料庫函式；資料庫拋出例外時，以其訊息作為 Error。 */
 export async function rpc<T = unknown>(user: User | null, name: string, args: object = {}) {
   const { status, data } = await api(user, "POST", `rpc/${name}`, args);

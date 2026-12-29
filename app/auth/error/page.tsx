@@ -10,14 +10,16 @@ export default async function AuthErrorPage({
   const next = safeNextPath((await searchParams).next);
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-5 px-5 py-16">
+    <main className="dotted-sun flex flex-1 items-center px-4 py-12">
+      <div className="card mx-auto flex w-full max-w-sm flex-col gap-5 p-6">
       <h1 className="text-3xl font-black">登入未完成</h1>
       <p className="text-muted">
         你可能取消了登入，或登入連結已經失效。請用同一個瀏覽器再試一次。
       </p>
-      <Link href={loginPath(next)} className="btn-primary">
+      <Link href={loginPath(next)} className="btn btn-red">
         重新登入
       </Link>
+      </div>
     </main>
   );
 }

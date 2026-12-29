@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-paper: #fff8ec;
-  --color-ink: #2b2440;
-  --color-muted: #635b78;
-  --color-line: #e8dcc6;
-  --color-berry: #c42d58;
-  --color-berry-dark: #9f2045;
-  --color-sun: #ffc53d;
-  --font-sans: system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei",
-    "Noto Sans TC", sans-serif;
+  --color-paper: #fbf5ec;
+  --color-ink: #3f2438;
+  --color-muted: #75606d;
+  --color-line: #ead9cf;
+  --color-red: #d9293b;
+  --color-red-dark: #ad1a2c;
+  --color-sun: #ffd45c;
+  --color-sun-soft: #ffe9a8;
+  --color-blush: #f7ebe4;
+  --color-leaf: #13784a;
+  --font-sans: var(--font-noto), "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --shadow-card: 0 10px 30px rgb(63 36 56 / 0.09);
 }
 
 body {
@@ -19,37 +22,145 @@ body {
 
 :focus-visible {
   outline: 3px solid var(--color-ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
-@utility btn-primary {
-  display: inline-flex;
-  min-height: 3rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 999px;
-  background: var(--color-berry);
-  padding: 0.5rem 1.75rem;
-  font-weight: 700;
-  color: white;
-  &:hover {
-    background: var(--color-berry-dark);
-  }
-  &:disabled {
-    opacity: 0.6;
-  }
+/* 紅白波浪遮雨棚 */
+@utility awning {
+  height: 26px;
+  background:
+    radial-gradient(circle at 16px 10px, #fff 15.5px, transparent 16px) 0 0 / 64px 26px,
+    radial-gradient(circle at 48px 10px, #ef5561 15.5px, transparent 16px) 0 0 / 64px 26px,
+    linear-gradient(90deg, #fff 50%, #ef5561 50%) 0 0 / 64px 10px repeat-x;
 }
 
-@utility btn-secondary {
+@utility dotted-red {
+  background:
+    radial-gradient(rgb(255 255 255 / 0.13) 2px, transparent 2.5px) 0 0 / 26px 26px,
+    var(--color-red);
+}
+
+@utility dotted-sun {
+  background:
+    radial-gradient(rgb(240 140 60 / 0.28) 3px, transparent 3.5px) 0 0 / 22px 22px,
+    var(--color-sun);
+}
+
+@utility btn {
   display: inline-flex;
   min-height: 2.75rem;
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  border: 2px solid var(--color-ink);
-  padding: 0.25rem 1.25rem;
-  font-weight: 700;
-  &:hover {
-    background: var(--color-sun);
+  padding: 0.375rem 1.25rem;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+@utility btn-red {
+  background: var(--color-red);
+  color: white;
+  &:hover:not(:disabled) {
+    background: var(--color-red-dark);
+  }
+}
+
+@utility btn-sun {
+  background: var(--color-sun);
+  color: var(--color-ink);
+  &:hover:not(:disabled) {
+    background: #ffc62e;
+  }
+}
+
+@utility btn-plain {
+  border: 1.5px solid var(--color-line);
+  background: white;
+  color: var(--color-ink);
+  &:hover:not(:disabled) {
+    background: var(--color-blush);
+  }
+}
+
+@utility card {
+  border-radius: 1.25rem;
+  background: white;
+  box-shadow: var(--shadow-card);
+}
+
+@utility field {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid #a08b97;
+  background: white;
+  padding: 0.5rem 0.75rem;
+  /* 小於 16px 時 iOS 會自動放大畫面 */
+  font-size: 1rem;
+  &[aria-invalid="true"] {
+    border-color: var(--color-red);
+  }
+}
+
+dialog::backdrop {
+  background: rgb(63 36 56 / 0.6);
+}
+
+/* 轉蛋機動畫，總長度與 use-gacha-animation.ts 的 GACHA_DURATION_MS 一致 */
+.gacha-dial,
+.gacha-ball,
+.gacha-out {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.gacha-out {
+  opacity: 0;
+}
+.gacha-turning .gacha-dial {
+  animation: gacha-turn 1.3s cubic-bezier(0.6, 0, 0.3, 1) both;
+}
+.gacha-turning .gacha-ball {
+  animation: gacha-jiggle 0.34s ease-in-out 5 alternate;
+}
+.gacha-turning .gacha-ball:nth-child(3n) {
+  animation-duration: 0.27s;
+}
+.gacha-turning .gacha-ball:nth-child(3n + 1) {
+  animation-delay: 0.09s;
+}
+.gacha-turning .gacha-out {
+  animation: gacha-drop 1s 1.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.gacha-dropped .gacha-out {
+  opacity: 1;
+}
+
+@keyframes gacha-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes gacha-jiggle {
+  to {
+    transform: translate(3px, -8px) rotate(24deg);
+  }
+}
+@keyframes gacha-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-34px) rotate(-150deg);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }

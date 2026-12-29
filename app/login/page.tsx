@@ -11,12 +11,14 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await getCurrentUser()) redirect(next);
 
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-5 px-5 py-16">
+    <main className="dotted-sun flex flex-1 items-center px-4 py-12">
+      <div className="card mx-auto flex w-full max-w-sm flex-col gap-5 p-6">
       <h1 className="text-3xl font-black">登入</h1>
       <p className="text-muted">
         請使用 Google 帳號登入，完成後會回到你剛才的頁面。
       </p>
       <GoogleSignInButton next={next} />
+      </div>
     </main>
   );
 }
