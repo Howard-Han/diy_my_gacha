@@ -66,5 +66,5 @@ export async function publishDraft(id: string, form: DraftForm): Promise<SaveRes
   const { error } = await supabase.rpc("publish_machine", { p_machine_id: id });
   if (error) return { message: errorMessage(error.message) };
   revalidatePath("/dashboard");
-  redirect("/dashboard?notice=published");
+  redirect(`/machines/${id}/qr`);
 }

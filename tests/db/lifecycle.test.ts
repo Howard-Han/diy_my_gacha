@@ -85,7 +85,7 @@ describe("QR 與加入", () => {
     const [owner, person] = await createUsers(2);
     const id = await createActive(owner, [{ name: "獎", quantity: 5 }]);
     const first = await getToken(owner, id);
-    expect(await getToken(owner, id)).toEqual(first);
+    expect(await getToken(owner, id)).toEqual({ ...first, server_time: expect.any(String) });
     expect(first.token).toMatch(/^[\w-]{32}$/);
     const pass = await scan(first.token);
 
@@ -132,6 +132,46 @@ describe("QR 與加入", () => {
     await shift(id, "4 days");
     await db.query("update public.entry_tokens set expires_at = now() - interval '1 day' where machine_id = $1", [id]);
     expect((await scan(token.token)).error_code).toBe("ENDED");
+  });
+
+  test("加入頁只對持有憑證的登入者顯示活動，並說明不能加入的原因", async () => {
+    const [owner, member, other] = await createUsers(3);
+    const id = await createActive(owner, [{ name: "獎", quantity: 1 }], { title: "春酒" });
+    const { token, status, server_time } = await getToken(owner, id);
+    expect(status).toBe("active");
+    expect(Math.abs(Date.parse(server_time) - Date.now())).toBeLessThan(60_000);
+    const { pass_id } = await scan(token);
+    const view = (user: Parameters<typeof rpc>[0], pass = pass_id) => rpc(user, "get_entry_pass", { p_pass_id: pass });
+
+    await expect(view(null)).rejects.toThrow();
+    expect(await view(member)).toEqual({ title: "春酒", description: "" });
+    expect(await view(member, randomUUID())).toEqual({ error_code: "PASS_INVALID" });
+    expect(await view(owner)).toEqual({ error_code: "OWNER_CANNOT_DRAW" });
+
+    await join(member, pass_id);
+    expect(await view(member)).toEqual({ joined_machine_id: id });
+    expect(await view(other)).toEqual({ error_code: "PASS_USED" });
+
+    const fresh = await scan(token);
+    await rpc(owner, "set_machine_status", { p_machine_id: id, p_status: "paused" });
+    expect(await view(other, fresh.pass_id)).toEqual({ error_code: "PAUSED" });
+    await rpc(owner, "set_machine_status", { p_machine_id: id, p_status: "ended" });
+    expect(await view(other, fresh.pass_id)).toEqual({ error_code: "ENDED" });
+  });
+
+  test("大量無效 QR 不會擋住有效的 QR", async () => {
+    const owner = await createUser();
+    const id = await createActive(owner, [{ name: "獎", quantity: 1 }]);
+    const { token } = await getToken(owner, id);
+    expect((await scan("x".repeat(32))).error_code).toBe("QR_INVALID");
+    // 把所有 IP 計數推到上限
+    await db.query("update private.rate_limits set hits = 3000, window_start = clock_timestamp() where key like 'pass-ip:%'");
+    try {
+      expect((await scan("x".repeat(32))).error_code).toBe("RATE_LIMITED");
+      expect((await scan(token)).error_code).toBeNull();
+    } finally {
+      await db.query("delete from private.rate_limits where key like 'pass-ip:%'");
+    }
   });
 
   test("暫停時不能加入；開始前可以先加入但不能抽", async () => {

@@ -54,8 +54,10 @@ function MachineCard({ machine, index }: { machine: MachineSummary; index: numbe
       </dl>
 
       <div className="mt-auto flex flex-wrap gap-2">
-        {isDraft && (
+        {isDraft ? (
           <Link href={`/machines/${machine.id}/edit`} className="btn btn-red">繼續編輯</Link>
+        ) : machine.label.text !== "已結束" && machine.label.text !== "已截止" && (
+          <Link href={`/machines/${machine.id}/qr`} className="btn btn-red">QR code</Link>
         )}
         <form action={copyMachine}>
           <input type="hidden" name="id" value={machine.id} />
@@ -70,18 +72,13 @@ function MachineCard({ machine, index }: { machine: MachineSummary; index: numbe
 
 export default async function DashboardPage({ searchParams }: PageProps<"/dashboard">) {
   const user = await requireUser("/dashboard");
-  const { notice, error } = await searchParams;
+  const { error } = await searchParams;
   const machines = await listMachines(user.id);
 
   return (
     <>
       <SiteHeader user={user} />
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 py-8">
-        {notice === "published" && (
-          <p role="status" className="rounded-2xl bg-sun-soft px-5 py-3 font-bold">
-            已發布！獎項和數量已經鎖定。
-          </p>
-        )}
         {typeof error === "string" && (
           <p role="alert" className="rounded-2xl bg-red px-5 py-3 font-bold text-white">
             {errorMessage(error)}

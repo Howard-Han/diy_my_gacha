@@ -37,6 +37,17 @@ export function SiteHeader({
           <Link href="/login" className="btn btn-sun">登入</Link>
         )}
       </div>
+      {user && (
+        <nav aria-label="主選單" className="mx-auto flex w-full max-w-5xl gap-6 px-4 pb-2 font-bold">
+          {[["/dashboard", "我的轉蛋機"], ["/my-draws", "我的抽獎"]].map(([href, text]) =>
+            fullPageNavigation ? (
+              <a key={href} href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{text}</a>
+            ) : (
+              <Link key={href} href={href} className="inline-flex min-h-11 items-center underline-offset-4 hover:underline">{text}</Link>
+            ),
+          )}
+        </nav>
+      )}
       {children && <div className="mx-auto w-full max-w-5xl px-4 pt-2">{children}</div>}
     </header>
   );

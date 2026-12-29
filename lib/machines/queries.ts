@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
+import { isUuid } from "@/lib/uuid";
 import { type DraftForm, fromRow } from "./draft";
 import { type StatusLabel, statusLabel } from "./status";
 
@@ -39,14 +40,12 @@ export async function listMachines(ownerId: string): Promise<MachineSummary[]> {
   });
 }
 
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
-
 /** 不存在、不是自己的，或網址格式錯誤時都回傳 null。 */
 export async function getDraft(
   id: string,
   ownerId: string,
 ): Promise<{ status: string; form: DraftForm } | null> {
-  if (!UUID.test(id)) return null;
+  if (!isUuid(id)) return null;
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("machines")
@@ -60,4 +59,19 @@ export async function getDraft(
     .maybeSingle();
   if (error) throw new Error(`讀取轉蛋機失敗：${error.message}`);
   return data && { status: data.status, form: fromRow(data) };
+}
+
+export type QrMachine = { title: string; status: string; startsAt: string | null; endsAt: string | null };
+
+export async function getQrMachine(id: string, ownerId: string): Promise<QrMachine | null> {
+  if (!isUuid(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("machines")
+    .select("title, status, starts_at, ends_at")
+    .eq("id", id)
+    .eq("owner_id", ownerId)
+    .maybeSingle();
+  if (error) throw new Error(`讀取轉蛋機失敗：${error.message}`);
+  return data && { title: data.title, status: data.status, startsAt: data.starts_at, endsAt: data.ends_at };
 }

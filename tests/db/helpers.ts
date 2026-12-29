@@ -148,7 +148,7 @@ export async function scan(ownerToken: string) {
 }
 
 export async function getToken(owner: User, machineId: string, force = false) {
-  const rows = await rpc<{ token: string; expires_at: string; whole_event: boolean }[]>(
+  const rows = await rpc<{ token: string; expires_at: string; whole_event: boolean; status: string; server_time: string }[]>(
     owner,
     "get_or_rotate_token",
     { p_machine_id: machineId, p_force: force },

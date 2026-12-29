@@ -211,12 +211,15 @@ isOneToOne: false
               "draw_id": string,"error_code": string,"prize_id": string,"redeem_code": string
             }[]
                            },
+"get_entry_pass":
+{ Args: { "p_pass_id": string }; Returns: Json
+                           },
 "get_my_draws":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_or_rotate_token":
 { Args: { "p_force"?: boolean,"p_machine_id": string }; Returns: {
-              "expires_at": string,"token": string,"whole_event": boolean
+              "expires_at": string,"server_time": string,"status": string,"token": string,"whole_event": boolean
             }[]
                            },
 "get_play_state":

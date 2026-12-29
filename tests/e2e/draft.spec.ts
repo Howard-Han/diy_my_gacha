@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { expect, type Page, test } from "@playwright/test";
 import sharp from "sharp";
 import { signInTestUser } from "./session";
@@ -68,7 +69,9 @@ test("建立 → 編輯 → 圖片 → 試抽 → 發布 → 複製", async ({ p
 
   await page.getByRole("button", { name: "發布" }).click();
   await page.getByRole("button", { name: "確定發布" }).click();
-  await expect(page).toHaveURL("/dashboard?notice=published");
+  await expect(page).toHaveURL(editUrl.replace(/edit$/, "qr"));
+  await expect(page.getByRole("img", { name: "加入活動的 QR code" })).toBeVisible();
+  await page.goto("/dashboard");
   const card = page.getByRole("listitem").filter({ hasText: "部門尾牙" });
   await expect(card.getByText("進行中")).toBeVisible();
   await expect(card.getByText("0／11")).toBeVisible();
@@ -84,6 +87,28 @@ test("建立 → 編輯 → 圖片 → 試抽 → 發布 → 複製", async ({ p
   await expect(field(page, "獎項名稱").first()).toHaveValue("吹風機");
   await expect(field(page, "結束時間")).toHaveValue("");
   await expect(image).toBeVisible();
+});
+
+test("超過 2 MB 的照片會自動縮小後上傳", async ({ page, context, baseURL }) => {
+  await signInTestUser(context, baseURL!);
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "建立轉蛋機" }).click();
+  await page.getByRole("button", { name: "新增獎項" }).click();
+
+  const side = { width: 2000, height: 1500 };
+  const photo = await sharp(randomBytes(side.width * side.height * 3), { raw: { ...side, channels: 3 } })
+    .jpeg({ quality: 90 }).toBuffer();
+  expect(photo.length).toBeGreaterThan(2 * 1024 * 1024);
+  const sent = page.waitForRequest("**/api/prize-images");
+  await page.locator('input[type="file"]').setInputFiles({ name: "照片.jpg", mimeType: "image/jpeg", buffer: photo });
+  expect(Number((await (await sent).allHeaders())["content-length"])).toBeLessThan(2 * 1024 * 1024);
+  const image = page.locator('img[src*="prize-images"]');
+  await expect.poll(() => image.evaluate((element: HTMLImageElement) =>
+    [element.naturalWidth, element.naturalHeight])).toEqual([800, 600]);
+
+  const input = page.locator('input[type="file"]');
+  await input.setInputFiles({ name: "壞掉.jpg", mimeType: "image/jpeg", buffer: randomBytes(3_000_000) });
+  await expect(page.getByText("無法讀取這張圖片，請換一張。")).toBeVisible();
 });
 
 test("系統設定減少動態效果時，試抽直接顯示結果", async ({ page, context, baseURL }) => {

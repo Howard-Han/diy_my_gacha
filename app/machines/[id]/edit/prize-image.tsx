@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { MAX_IMAGE_BYTES, prizeImageUrl } from "@/lib/machines/images";
+import { prizeImageUrl } from "@/lib/machines/images";
+import { shrinkImage } from "@/lib/machines/shrink-image";
 
 export function PrizeImage({
   path,
@@ -20,13 +21,14 @@ export function PrizeImage({
   const [error, setError] = useState<string | null>(null);
 
   async function upload(file: File) {
-    if (file.size > MAX_IMAGE_BYTES) return setError("圖片最大 2 MB。");
     setError(null);
     setUploading(true);
     onUploading(true);
     try {
+      const shrunk = await shrinkImage(file);
+      if ("error" in shrunk) return setError(shrunk.error);
       const body = new FormData();
-      body.set("file", file);
+      body.set("file", shrunk.file, "image");
       const response = await fetch("/api/prize-images", { method: "POST", body });
       const result: { path?: string; error?: string } = await response.json();
       if (result.path) onChange(result.path);
